@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { clean, isValidEmail, sendNotification, sendTrialConfirmation } from "@/lib/mail";
+import { saveRecord } from "@/lib/supabase/store";
 
 const REQUIRED = [
   "studentName",
@@ -52,6 +53,21 @@ export async function POST(request: Request) {
     );
   }
 
+  const reference = `AA-${Date.now().toString(36).toUpperCase()}`;
+
+  await saveRecord("trial_requests", {
+    reference,
+    student_name: data.studentName,
+    parent_name: data.parentName,
+    email: data.email,
+    phone: data.phone,
+    country: data.country,
+    student_age: data.studentAge,
+    course: data.course,
+    preferred_time: data.preferredTime,
+    message: data.message,
+  });
+
   const result = await sendNotification({
     subject: `Free trial request — ${data.studentName}`,
     replyTo: data.email,
@@ -73,7 +89,6 @@ export async function POST(request: Request) {
   }
 
   // Confirmation to the applicant (3 free days). Non-blocking for the user.
-  const reference = `AA-${Date.now().toString(36).toUpperCase()}`;
   await sendTrialConfirmation({
     email: data.email,
     name: data.studentName.split(" ")[0],

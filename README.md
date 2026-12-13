@@ -85,6 +85,29 @@ to the email address that owns the Resend account.
 
 ---
 
+## Supabase (database + auth)
+
+The site works without Supabase (forms still submit and email). To store submissions and prepare
+the student/teacher portal:
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor** and run `supabase/schema.sql` once.
+3. Copy the API details from **Project Settings → API**.
+4. Add these to Vercel → Project → Settings → Environment Variables:
+
+| Variable | Used by | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | browser + server | Public |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser + server | Public (RLS protects data) |
+| `SUPABASE_SERVICE_ROLE_KEY` | server only | **Secret** — never expose or commit |
+
+Form submissions are then saved to `trial_requests`, `plan_requests` and `contact_messages`.
+The `profiles` and `students` tables plus RLS policies are ready for the user dashboard.
+
+Helpers live in `src/lib/supabase/` (`client.ts`, `server.ts`, `admin.ts`, `store.ts`).
+
+---
+
 ## Deploying to Vercel
 
 1. Push this folder to a GitHub repository.

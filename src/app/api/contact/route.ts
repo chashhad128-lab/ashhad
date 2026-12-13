@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { clean, isValidEmail, sendNotification } from "@/lib/mail";
+import { saveRecord } from "@/lib/supabase/store";
 
 export async function POST(request: Request) {
   let payload: Record<string, unknown>;
@@ -34,6 +35,14 @@ export async function POST(request: Request) {
       { status: 422 }
     );
   }
+
+  await saveRecord("contact_messages", {
+    full_name: data.name,
+    email: data.email,
+    phone: data.phone,
+    subject: data.subject,
+    message: data.message,
+  });
 
   const result = await sendNotification({
     subject: `Website enquiry — ${data.subject}`,

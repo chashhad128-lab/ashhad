@@ -5,6 +5,7 @@ import {
   sendEnrollmentConfirmation,
   sendNotification,
 } from "@/lib/mail";
+import { saveRecord } from "@/lib/supabase/store";
 import { getPlan } from "@/lib/site";
 
 export async function POST(request: Request) {
@@ -48,6 +49,18 @@ export async function POST(request: Request) {
 
   const price = `$${plan.priceUsd} / £${plan.priceGbp} per month`;
   const reference = `AA-${Date.now().toString(36).toUpperCase()}`;
+
+  await saveRecord("plan_requests", {
+    reference,
+    plan_id: plan.id,
+    plan_name: plan.name,
+    price,
+    full_name: data.name,
+    email: data.email,
+    phone: data.phone,
+    country: data.country,
+    message: data.message,
+  });
 
   const result = await sendNotification({
     subject: `Plan request — ${plan.name} — ${data.name}`,
