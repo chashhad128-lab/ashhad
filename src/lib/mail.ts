@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { site } from "./site";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
@@ -11,31 +12,168 @@ export function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+/* ─────────────────────────  Transport  ───────────────────────── */
+
+function smtpConfigured() {
+  return Boolean(
+    process.env.SMTP_HOST &&
+      process.env.SMTP_PORT &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS
+  );
+}
+
+function defaultFrom() {
+  const name = site.shortName;
+  const address = process.env.MAIL_FROM?.match(/<([^>]+)>/)?.[1] ?? process.env.SMTP_USER ?? process.env.NOTIFICATION_EMAIL;
+  return process.env.MAIL_FROM ?? `"${name}" <${address ?? "no-reply@localhost"}>`;
+}
+
+async function sendViaSmtp({
+  to,
+  subject,
+  html,
+  replyTo,
+}: {
+  to: string[];
+  subject: string;
+  html: string;
+  replyTo?: string;
+}) {
+  const port = Number(process.env.SMTP_PORT);
+  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+
+  await transporter.sendMail({
+    from: defaultFrom(),
+    to,
+    subject,
+    html,
+    ...(replyTo ? { replyTo } : {}),
+  });
+}
+
+async function sendViaResend({
+  apiKey,
+  to,
+  subject,
+  html,
+  replyTo,
+}: {
+  apiKey: string;
+  to: string[];
+  subject: string;
+  html: string;
+  replyTo?: string;
+}) {
+  const res = await fetch(RESEND_ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: defaultFrom(),
+      to,
+      subject,
+      html,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+    }),
+  });
+
+  if (!res.ok) {
+    console.error("[website] Resend error:", res.status, await res.text());
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Sends an email using the first configured provider:
+ *   1) SMTP (SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS) — works with any mailbox
+ *   2) Resend (RESEND_API_KEY)
+ *   3) Log only (local preview / no env yet)
+ */
+async function deliver({
+  kind,
+  to,
+  subject,
+  html,
+  replyTo,
+  debug,
+}: {
+  kind: string;
+  to: string[];
+  subject: string;
+  html: string;
+  replyTo?: string;
+  debug: unknown;
+}) {
+  if (to.length === 0) {
+    console.info(`[website] ${kind} (no recipients configured):`, JSON.stringify(debug, null, 2));
+    return { ok: true as const, skipped: true as const };
+  }
+
+  if (smtpConfigured()) {
+    try {
+      await sendViaSmtp({ to, subject, html, replyTo });
+      return { ok: true as const };
+    } catch (error) {
+      console.error("[website] SMTP send failed:", error);
+      return {
+        ok: false as const,
+        message: "We could not deliver your message right now. Please WhatsApp us instead.",
+      };
+    }
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (apiKey) {
+    try {
+      const ok = await sendViaResend({ apiKey, to, subject, html, replyTo });
+      if (!ok) {
+        return {
+          ok: false as const,
+          message: "We could not deliver your message right now. Please WhatsApp us instead.",
+        };
+      }
+      return { ok: true as const };
+    } catch (error) {
+      console.error("[website] Resend request failed:", error);
+      return {
+        ok: false as const,
+        message: "We could not deliver your message right now. Please WhatsApp us instead.",
+      };
+    }
+  }
+
+  console.info(`[website] ${kind} (email not configured):`, JSON.stringify(debug, null, 2));
+  return { ok: true as const, skipped: true as const };
+}
+
+/* ─────────────────────────  Templates  ───────────────────────── */
+
 type MailArgs = {
   subject: string;
   replyTo?: string;
   rows: Array<[label: string, value: string]>;
 };
 
-/**
- * Sends a notification email through Resend when RESEND_API_KEY is configured.
- * Without credentials it logs the submission (useful for local preview) and
- * still returns success so the form works out of the box.
- */
+/** Notifies the admissions team about a website form submission. */
 export async function sendNotification({ subject, replyTo, rows }: MailArgs) {
-  const apiKey = process.env.RESEND_API_KEY;
   const recipients = (process.env.NOTIFICATION_EMAIL ?? process.env.TRIAL_TO_EMAIL ?? "")
     .split(",")
     .map((value) => value.trim())
     .filter(Boolean);
-
-  if (!apiKey || recipients.length === 0) {
-    console.info(
-      "[website] Form submission (email not configured):",
-      JSON.stringify({ subject, replyTo, rows }, null, 2)
-    );
-    return { ok: true, skipped: true as const };
-  }
 
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#17251f">
@@ -66,43 +204,18 @@ export async function sendNotification({ subject, replyTo, rows }: MailArgs) {
     </div>
   `;
 
-  try {
-    const res = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.MAIL_FROM ?? "Al-Ashhad Website <onboarding@resend.dev>",
-        to: recipients,
-        subject,
-        reply_to: replyTo,
-        html,
-      }),
-    });
-
-    if (!res.ok) {
-      console.error("[website] Resend error:", res.status, await res.text());
-      return {
-        ok: false as const,
-        message: "We could not deliver your message right now. Please WhatsApp us instead.",
-      };
-    }
-
-    return { ok: true as const };
-  } catch (error) {
-    console.error("[website] Resend request failed:", error);
-    return {
-      ok: false as const,
-      message: "We could not deliver your message right now. Please WhatsApp us instead.",
-    };
-  }
+  return deliver({
+    kind: "Form submission",
+    to: recipients,
+    subject,
+    html,
+    replyTo,
+    debug: { subject, replyTo, rows },
+  });
 }
 
 /**
  * Sends the applicant a confirmation of their 3 free trial classes.
- * In demo mode (no Resend key) it logs the message and still reports success.
  */
 export async function sendTrialConfirmation({
   email,
@@ -117,19 +230,6 @@ export async function sendTrialConfirmation({
   preferredTime: string;
   reference: string;
 }) {
-  const apiKey = process.env.RESEND_API_KEY;
-
-  if (!apiKey) {
-    console.info("[website] Trial confirmation (email not configured):", {
-      email,
-      name,
-      course,
-      preferredTime,
-      reference,
-    });
-    return { ok: true as const, skipped: true as const };
-  }
-
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#17251f">
       <div style="background:#0f322a;padding:26px 28px">
@@ -180,34 +280,17 @@ export async function sendTrialConfirmation({
     </div>
   `;
 
-  try {
-    const res = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.MAIL_FROM ?? "Al-Ashhad Website <onboarding@resend.dev>",
-        to: [email],
-        subject: `Your 3 free trial classes are confirmed — ${site.shortName}`,
-        html,
-      }),
-    });
-    if (!res.ok) {
-      console.error("[website] Trial confirmation error:", res.status, await res.text());
-      return { ok: false as const };
-    }
-    return { ok: true as const };
-  } catch (error) {
-    console.error("[website] Trial confirmation failed:", error);
-    return { ok: false as const };
-  }
+  return deliver({
+    kind: "Trial confirmation",
+    to: [email],
+    subject: `Your 3 free trial classes are confirmed — ${site.shortName}`,
+    html,
+    debug: { email, name, course, preferredTime, reference },
+  });
 }
 
 /**
  * Confirms a paid plan request and explains the next payment step.
- * Demo mode logs and still reports success.
  */
 export async function sendEnrollmentConfirmation({
   email,
@@ -224,20 +307,6 @@ export async function sendEnrollmentConfirmation({
   price: string;
   reference: string;
 }) {
-  const apiKey = process.env.RESEND_API_KEY;
-
-  if (!apiKey) {
-    console.info("[website] Plan confirmation (email not configured):", {
-      email,
-      name,
-      planName,
-      schedule,
-      price,
-      reference,
-    });
-    return { ok: true as const, skipped: true as const };
-  }
-
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#17251f">
       <div style="background:#0f322a;padding:26px 28px">
@@ -294,29 +363,13 @@ export async function sendEnrollmentConfirmation({
     </div>
   `;
 
-  try {
-    const res = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.MAIL_FROM ?? "Al-Ashhad Website <onboarding@resend.dev>",
-        to: [email],
-        subject: `Your ${planName} request — ${site.shortName}`,
-        html,
-      }),
-    });
-    if (!res.ok) {
-      console.error("[website] Plan confirmation error:", res.status, await res.text());
-      return { ok: false as const };
-    }
-    return { ok: true as const };
-  } catch (error) {
-    console.error("[website] Plan confirmation failed:", error);
-    return { ok: false as const };
-  }
+  return deliver({
+    kind: "Plan confirmation",
+    to: [email],
+    subject: `Your ${planName} request — ${site.shortName}`,
+    html,
+    debug: { email, name, planName, schedule, price, reference },
+  });
 }
 
 export function isValidEmail(value: string) {

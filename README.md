@@ -60,28 +60,36 @@ Course, testimonial, FAQ and activity content is in the same file below the conf
 
 ---
 
-## Forms (trial + contact)
+## Forms (trial + contact + plan requests)
 
-Both forms post to Next.js route handlers:
+Forms post to Next.js route handlers:
 
 - `src/app/api/trial/route.ts`
 - `src/app/api/contact/route.ts`
+- `src/app/api/enroll/route.ts`
 
 Out of the box (no environment variables) submissions are logged to the server console and the
 form shows its success state — ideal for previews and client review.
 
-To receive real emails, create a free [Resend](https://resend.com) account and add these
-environment variables in Vercel → Project → Settings → Environment Variables:
+### Email — SMTP (recommended)
 
-| Variable             | Purpose                                                |
-| -------------------- | ------------------------------------------------------ |
-| `RESEND_API_KEY`     | Resend API key                                         |
-| `NOTIFICATION_EMAIL` | Where enquiries should be delivered (comma-separated)  |
-| `MAIL_FROM`          | Verified sender, e.g. `Al-Ashhad <hello@yourdomain.com>` |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL, e.g. `https://yourdomain.com`    |
+Add your mailbox / SMTP provider details in Vercel → Project → Settings → Environment Variables:
 
-Until a domain is verified in Resend, keep the default `onboarding@resend.dev` sender and send
-to the email address that owns the Resend account.
+| Variable             | Purpose                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| `SMTP_HOST`          | SMTP server, e.g. `smtp-relay.brevo.com` or `smtp.zoho.com` |
+| `SMTP_PORT`          | `587` (STARTTLS) or `465` (SSL)                             |
+| `SMTP_SECURE`        | `true` for 465, `false` for 587                             |
+| `SMTP_USER`          | SMTP login / mailbox address                                |
+| `SMTP_PASS`          | SMTP password or app password                               |
+| `MAIL_FROM`          | Sender, e.g. `Al-Ashhad Academy <admissions@ashhadquran.com>` |
+| `NOTIFICATION_EMAIL` | Where enquiries are delivered (comma-separated)             |
+
+Emails are sent with [nodemailer](https://nodemailer.com) via SMTP. If SMTP is not set, the app
+falls back to Resend when `RESEND_API_KEY` is present; otherwise submissions are only logged.
+
+> Use the **same** SMTP details in Supabase → Authentication → SMTP Settings so signup,
+> password-reset and magic-link emails come from your domain too.
 
 ---
 
