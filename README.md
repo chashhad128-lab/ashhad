@@ -71,25 +71,32 @@ Forms post to Next.js route handlers:
 Out of the box (no environment variables) submissions are logged to the server console and the
 form shows its success state — ideal for previews and client review.
 
-### Email — SMTP (recommended)
+### Email — Gmail SMTP
 
-Add your mailbox / SMTP provider details in Vercel → Project → Settings → Environment Variables:
+The site sends email with [nodemailer](https://nodemailer.com) using Gmail SMTP.
 
-| Variable             | Purpose                                                     |
-| -------------------- | ----------------------------------------------------------- |
-| `SMTP_HOST`          | SMTP server, e.g. `smtp-relay.brevo.com` or `smtp.zoho.com` |
-| `SMTP_PORT`          | `587` (STARTTLS) or `465` (SSL)                             |
-| `SMTP_SECURE`        | `true` for 465, `false` for 587                             |
-| `SMTP_USER`          | SMTP login / mailbox address                                |
-| `SMTP_PASS`          | SMTP password or app password                               |
-| `MAIL_FROM`          | Sender, e.g. `Al-Ashhad Academy <admissions@ashhadquran.com>` |
-| `NOTIFICATION_EMAIL` | Where enquiries are delivered (comma-separated)             |
+1. Google Account → **Security** → turn on **2-Step Verification**.
+2. Google Account → **Security → App passwords** → create one called `Website SMTP`.
+3. Add these in Vercel → Project → Settings → Environment Variables:
 
-Emails are sent with [nodemailer](https://nodemailer.com) via SMTP. If SMTP is not set, the app
-falls back to Resend when `RESEND_API_KEY` is present; otherwise submissions are only logged.
+| Variable             | Value (Gmail)                                   |
+| -------------------- | ----------------------------------------------- |
+| `SMTP_HOST`          | `smtp.gmail.com`                                |
+| `SMTP_PORT`          | `587`                                           |
+| `SMTP_SECURE`        | `false` (use `true` with port `465`)            |
+| `SMTP_USER`          | your Gmail address                              |
+| `SMTP_PASS`          | the 16-character app password (no spaces)       |
+| `MAIL_FROM`          | `Al-Ashhad Academy <your-gmail@gmail.com>`      |
+| `NOTIFICATION_EMAIL` | inbox where enquiries are delivered             |
 
-> Use the **same** SMTP details in Supabase → Authentication → SMTP Settings so signup,
-> password-reset and magic-link emails come from your domain too.
+Emails fall back to Resend when `RESEND_API_KEY` is present and SMTP is not set; otherwise
+submissions are logged to the server console.
+
+> For Gmail, the sender address must match the Gmail account — the code handles this automatically.
+> Gmail limits sending to roughly 500 emails/day.
+>
+> Use the **same** Gmail SMTP details in Supabase → Authentication → SMTP Settings so signup and
+> password-reset emails also come from your address.
 
 ---
 

@@ -24,9 +24,19 @@ function smtpConfigured() {
 }
 
 function defaultFrom() {
-  const name = site.shortName;
-  const address = process.env.MAIL_FROM?.match(/<([^>]+)>/)?.[1] ?? process.env.SMTP_USER ?? process.env.NOTIFICATION_EMAIL;
-  return process.env.MAIL_FROM ?? `"${name}" <${address ?? "no-reply@localhost"}>`;
+  const host = (process.env.SMTP_HOST ?? "").toLowerCase();
+  const smtpUser = process.env.SMTP_USER ?? "";
+  const fromRaw = process.env.MAIL_FROM ?? "";
+  const fromAddress = fromRaw.match(/<([^>]+)>/)?.[1] ?? fromRaw.trim();
+  const fromName = fromRaw.match(/^\s*"?([^"<]*)"?\s*</)?.[1]?.trim() || site.shortName;
+
+  // Gmail only sends from the authenticated account, so force that address.
+  if (host.includes("gmail.com") || host.includes("googlemail.com")) {
+    return `"${fromName}" <${smtpUser || fromAddress || process.env.NOTIFICATION_EMAIL || "no-reply@localhost"}>`;
+  }
+
+  if (fromRaw) return fromRaw;
+  return `"${fromName}" <${smtpUser || process.env.NOTIFICATION_EMAIL || "no-reply@localhost"}>`;
 }
 
 async function sendViaSmtp({
@@ -82,7 +92,7 @@ async function sendViaResend({
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: defaultFrom(),
+      from: process.env.MAIL_FROM ?? `"${site.shortName}" <onboarding@resend.dev>`,
       to,
       subject,
       html,
