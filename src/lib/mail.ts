@@ -133,9 +133,12 @@ async function deliver({
     return { ok: true as const, skipped: true as const };
   }
 
+  // Replies should always land in a real, monitored inbox.
+  const resolvedReplyTo = replyTo ?? ((process.env.MAIL_REPLY_TO ?? "").trim() || site.email);
+
   if (smtpConfigured()) {
     try {
-      await sendViaSmtp({ to, subject, html, replyTo });
+      await sendViaSmtp({ to, subject, html, replyTo: resolvedReplyTo || undefined });
       return { ok: true as const };
     } catch (error) {
       console.error("[website] SMTP send failed:", error);
@@ -149,7 +152,7 @@ async function deliver({
   const apiKey = process.env.RESEND_API_KEY;
   if (apiKey) {
     try {
-      const ok = await sendViaResend({ apiKey, to, subject, html, replyTo });
+      const ok = await sendViaResend({ apiKey, to, subject, html, replyTo: resolvedReplyTo || undefined });
       if (!ok) {
         return {
           ok: false as const,
