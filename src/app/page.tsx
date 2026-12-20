@@ -8,7 +8,7 @@ import CourseCard from "@/components/CourseCard";
 import PricingPlans from "@/components/PricingPlans";
 import Reveal from "@/components/Reveal";
 import TestimonialCard from "@/components/TestimonialCard";
-import { CtaBand, SectionHead, Stars, Tick } from "@/components/ui";
+import { CtaBand, SectionHead, Tick } from "@/components/ui";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -34,15 +34,7 @@ const structuredData = {
   description: site.description,
   email: site.email,
   telephone: site.phoneDisplay,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "123 Crescent Avenue, Suite 400",
-    addressLocality: "Wilmington",
-    addressRegion: "DE",
-    postalCode: "19801",
-    addressCountry: "US",
-  },
-  sameAs: [site.social.facebook, site.social.instagram, site.social.youtube],
+  sameAs: [site.social.facebook, site.social.instagram],
   areaServed: "Worldwide",
 };
 
@@ -71,7 +63,7 @@ export default function HomePage() {
             <div className="flex items-center gap-3">
               <span className="h-px w-9 bg-brass-500/70" />
               <p className="text-[9.5px] font-semibold uppercase tracking-[0.26em] text-brass-600 sm:text-[10px]">
-                Online Qur&rsquo;an Academy · Since 2015
+                Online Qur&rsquo;an Academy
               </p>
             </div>
 
@@ -109,22 +101,6 @@ export default function HomePage() {
               </span>
             </div>
 
-            <dl className="mt-6 grid max-w-md grid-cols-3 gap-3 border-t border-ivory-300 pt-5 sm:gap-5">
-              {[
-                ["100%", "Free trial classes"],
-                ["25+", "Certified teachers"],
-                ["500+", "Students worldwide"],
-              ].map(([value, label]) => (
-                <div key={label}>
-                  <dt className="font-serif text-[24px] leading-none text-forest-950 sm:text-[28px]">
-                    {value}
-                  </dt>
-                  <dd className="mt-1.5 text-[9px] uppercase leading-snug tracking-[0.12em] text-ink-400 sm:text-[9.5px]">
-                    {label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           {/* Single 3D Qur'an — no background */}
@@ -167,16 +143,6 @@ export default function HomePage() {
                   className="object-contain drop-shadow-[0_18px_24px_rgba(8,36,30,0.22)]"
                 />
               </div>
-              <div className="absolute -left-3 top-20 hidden rounded-[8px] border border-ivory-300 bg-ivory-50 px-4 py-2.5 shadow-lg sm:block">
-                <p className="font-serif text-lg leading-none text-brass-600">Since 2015</p>
-                <p className="mt-1 text-[8.5px] uppercase tracking-[0.16em] text-ink-400">Serving families</p>
-              </div>
-              <div className="absolute -bottom-5 right-2 flex items-center gap-4 rounded-[6px] border border-ivory-300 bg-ivory-50 px-5 py-4 shadow-[0_20px_40px_-28px_rgba(8,36,30,0.55)] sm:-right-4">
-                <p className="font-serif text-[34px] leading-none text-forest-950">10+</p>
-                <p className="max-w-[92px] text-[9.5px] uppercase leading-relaxed tracking-[0.12em] text-ink-400">
-                  Years of teaching experience
-                </p>
-              </div>
             </div>
           </Reveal>
 
@@ -191,7 +157,7 @@ export default function HomePage() {
                   <em className="italic text-brass-600">wherever you are</em>
                 </>
               }
-              description="Al-Ashhad was founded on a simple belief: every Muslim deserves a teacher who is patient, qualified and genuinely invested in their progress. Today our faculty teaches families across fifteen countries — one student at a time."
+              description="Al-Ashhad was founded on a simple belief: every Muslim deserves a teacher who is patient, qualified and genuinely invested in their progress. Today our faculty teaches families around the world — one student at a time."
             />
 
             <ul className="mt-7 grid gap-3 sm:grid-cols-2">
@@ -373,31 +339,18 @@ export default function HomePage() {
       {/* ───────────────────────── Testimonials preview ───────────────────────── */}
       <section className="section border-y border-ivory-300 bg-ivory-200/40">
         <div className="container-x">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <Reveal>
-              <SectionHead
-                align="left"
-                eyebrow="Student testimonials"
-                title={
-                  <>
-                    Trusted by <em className="italic text-brass-600">500+ families</em>
-                  </>
-                }
-                description="Real words from parents and students who began exactly where you are now."
-              />
-            </Reveal>
-            <Reveal delay={80}>
-              <div className="flex items-center gap-4 rounded-[6px] border border-ivory-300 bg-ivory-50 px-5 py-4">
-                <p className="font-serif text-[40px] leading-none text-forest-950">4.9</p>
-                <div>
-                  <Stars rating={5} className="text-brass-500" />
-                  <p className="mt-1.5 text-[9.5px] uppercase tracking-[0.12em] text-ink-400">
-                    120+ verified reviews
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
+          <Reveal>
+            <SectionHead
+              align="left"
+              eyebrow="Student testimonials"
+              title={
+                <>
+                  Trusted by <em className="italic text-brass-600">our families</em>
+                </>
+              }
+              description="Real words from parents and students who began exactly where you are now."
+            />
+          </Reveal>
 
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {testimonials.slice(0, 3).map((testimonial, i) => (

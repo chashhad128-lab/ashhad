@@ -4,12 +4,12 @@ import QuranArtwork from "@/components/QuranArtwork";
 import Reveal from "@/components/Reveal";
 import { CtaBand, PageHero, SectionHead, Tick } from "@/components/ui";
 import { ArrowRight, Award, Book, Globe, Heart, Shield, User, Users } from "@/components/Icons";
-import { stats, values } from "@/lib/site";
+import { values } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Our Academy",
   description:
-    "Meet Al-Ashhad International Taleem-ul-Quran Academy — a home of Qur'anic learning for families in 15+ countries, built on qualified teachers, structured teaching and genuine care.",
+    "Meet Al-Ashhad International Taleem-ul-Quran Academy — a home of Qur'anic learning for families around the world, built on qualified teachers, structured teaching and genuine care.",
 };
 
 const valueIcons = {
@@ -33,7 +33,7 @@ export default function AboutPage() {
             <em className="italic text-brass-600">built on trust</em>
           </>
         }
-        description="Al-Ashhad began with one teacher, one student and a shared intention. Today we serve more than five hundred families across the world — with the same care we began with."
+        description="Al-Ashhad began with one teacher, one student and a shared intention. Today we serve families across the world — with the same care we began with."
       >
         <Link href="/free-trial" className="btn btn-primary">
           Book a free trial
@@ -81,14 +81,14 @@ export default function AboutPage() {
             />
             <div className="mt-5 space-y-4 text-[14px] leading-[1.9] text-ink-500">
               <p>
-                In 2015, our founding teacher began teaching Qur&rsquo;an online to a handful of
+                Our founding teacher began teaching Qur&rsquo;an online to a handful of
                 families who struggled to find a qualified teacher near home. Lessons were simple:
                 one teacher, one student, a shared screen and a great deal of patience.
               </p>
               <p>
                 That approach never changed — only the number of families it reached. Today Al-Ashhad
-                is a small, deliberately personal academy with certified Huffaz and Qaria teachers
-                in several countries, teaching in English, Arabic and Urdu.
+                is a small, deliberately personal academy with certified Huffaz and Qaria teachers,
+                teaching in English, Arabic and Urdu.
               </p>
               <p>
                 We are not a content library or a recorded course. Every lesson is live, personal
@@ -108,24 +108,6 @@ export default function AboutPage() {
               </Link>
             </div>
           </Reveal>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="border-y border-ivory-300 bg-ivory-200/50">
-        <div className="container-x grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:py-12 lg:grid-cols-4">
-          {stats.map((stat, i) => (
-            <Reveal key={stat.label} delay={i * 70}>
-              <div className="border-l border-brass-500/30 pl-5">
-                <p className="font-serif text-[34px] leading-none text-forest-950 sm:text-[40px]">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-[9.5px] uppercase leading-relaxed tracking-[0.14em] text-ink-400">
-                  {stat.label}
-                </p>
-              </div>
-            </Reveal>
-          ))}
         </div>
       </section>
 

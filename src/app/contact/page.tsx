@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { MapArt } from "@/components/Art";
 import ContactForm from "@/components/ContactForm";
 import Faq from "@/components/Faq";
 import Reveal from "@/components/Reveal";
@@ -24,8 +23,6 @@ export const metadata: Metadata = {
   description:
     "Contact Al-Ashhad International Taleem-ul-Quran Academy — call, WhatsApp or email our admissions team. We reply within one working day and teach across all time zones.",
 };
-
-const mapQuery = encodeURIComponent(site.addressLines.join(", "));
 
 export default function ContactPage() {
   const contactCards = [
@@ -52,14 +49,6 @@ export default function ContactPage() {
       note: "Replies within one working day",
       href: `mailto:${site.email}`,
       external: false,
-    },
-    {
-      icon: MapPin,
-      label: "Visit / post",
-      value: "Wilmington, Delaware",
-      note: "Full address below",
-      href: `https://www.google.com/maps/search/?api=1&query=${mapQuery}`,
-      external: true,
     },
   ];
 
@@ -89,7 +78,7 @@ export default function ContactPage() {
 
       {/* Contact cards */}
       <section className="border-b border-ivory-300 bg-ivory-50">
-        <div className="container-x grid grid-cols-1 gap-px bg-ivory-300 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="container-x grid grid-cols-1 gap-px bg-ivory-300 sm:grid-cols-2 lg:grid-cols-3">
           {contactCards.map(({ icon: Icon, label, value, note, href, external }, i) => (
             <Reveal key={label} delay={i * 60} className="h-full">
               <a
@@ -138,7 +127,7 @@ export default function ContactPage() {
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass-600" />
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-ink-400">
-                      Head office
+                      Academy
                     </p>
                     {site.addressLines.map((line) => (
                       <p key={line} className="mt-0.5 leading-relaxed text-ink-500">
@@ -185,32 +174,6 @@ export default function ContactPage() {
                     <Icon className="h-3.5 w-3.5" />
                   </a>
                 ))}
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-[10px] border border-ivory-300 bg-ivory-200">
-              <div className="relative h-[240px]">
-                <MapArt className="h-full w-full" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/5 to-transparent" />
-                <div className="absolute left-4 top-4 rounded-[6px] border border-ivory-300/70 bg-ivory-50/95 px-3.5 py-2.5 shadow-sm backdrop-blur">
-                  <p className="text-[8px] font-semibold uppercase tracking-[0.16em] text-brass-600">
-                    Head office
-                  </p>
-                  <p className="mt-1 font-serif text-[14px] leading-tight text-forest-950">
-                    Wilmington, Delaware
-                  </p>
-                </div>
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-brass-300">
-                    Online, worldwide
-                  </p>
-                  <p className="mt-1.5 font-serif text-[24px] leading-tight text-ivory-50">
-                    Students in 15+ countries
-                  </p>
-                  <p className="mt-1.5 text-[11px] text-ivory-200/65">
-                    Every class is live and one-to-one — wherever you are.
-                  </p>
-                </div>
               </div>
             </div>
 

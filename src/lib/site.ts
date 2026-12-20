@@ -134,13 +134,6 @@ export function getPlan(id?: string) {
   return plans.find((p) => p.id === id);
 }
 
-export const stats = [
-  { value: "500+", label: "Students worldwide" },
-  { value: "25+", label: "Certified teachers" },
-  { value: "15+", label: "Countries served" },
-  { value: "4.9/5", label: "Average parent rating" },
-];
-
 export const trustPoints = [
   "One-to-one live classes",
   "Certified Hafiz & Qaria teachers",
@@ -397,15 +390,6 @@ export const testimonials: Testimonial[] = [
       "The Arabic classes connect directly to the Qur'an. I finally understand the words I recite every day — that has changed my salah.",
     rating: 5,
     initials: "FN",
-  },
-  {
-    name: "Omar Farooq",
-    location: "Berlin, Germany",
-    course: "Qur'an Reading",
-    quote:
-      "Both of my children learn with Al-Noor. Two teachers, one schedule, one monthly report each. Communication is excellent and the fees are transparent.",
-    rating: 5,
-    initials: "OF",
   },
   {
     name: "Hafsa Iqbal",

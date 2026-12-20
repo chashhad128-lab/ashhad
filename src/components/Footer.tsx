@@ -91,12 +91,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-col gap-1 text-[10px] text-ivory-200/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 text-[10px] text-ivory-200/45">
           <p>© {year} {site.name}. All rights reserved.</p>
-          <p className="flex items-center gap-2">
-            <span className="h-px w-5 bg-brass-400/50" />
-            Serving students in 15+ countries
-          </p>
         </div>
       </div>
     </footer>

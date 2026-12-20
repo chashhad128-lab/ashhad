@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Stars } from "./ui";
 import Tilt3D from "./Tilt3D";
 
 /**
@@ -25,12 +24,6 @@ export default function QuranHeroArt() {
             className="object-contain drop-shadow-[0_18px_24px_rgba(8,36,30,0.25)]"
           />
         </Tilt3D>
-      </div>
-
-      <div className="mt-4 flex items-center justify-center gap-3 sm:justify-start">
-        <Stars rating={5} />
-        <span className="text-[10.5px] font-semibold text-forest-950">4.9/5</span>
-        <span className="text-[10px] text-ink-400">from 120+ parents</span>
       </div>
     </div>
   );
